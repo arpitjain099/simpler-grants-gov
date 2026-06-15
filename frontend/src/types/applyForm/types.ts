@@ -75,7 +75,8 @@ export type WidgetTypes =
   | "Budget424aSectionD"
   | "Budget424aSectionE"
   | "Budget424aSectionF"
-  | "FieldList";
+  | "FieldList"
+  | "Table";
 
 type PropertyPath = `/properties/${string}`;
 
@@ -219,7 +220,50 @@ export interface UiSchemaFieldList {
   children: UiSchemaField[];
 }
 
-export type UiSchemaNode = UiSchemaField | UiSchemaSection | UiSchemaFieldList;
+export type UiSchemaTableCellType = "input" | "readOnly" | "plainText";
+
+export type UiSchemaTableColumn = {
+  id: string;
+  label: string;
+  width?: number;
+};
+
+export type UiSchemaTableCell = {
+  columnId: string;
+} & (
+  | {
+      type: "input" | "readOnly";
+      definition: DefinitionPath;
+      text?: undefined;
+    }
+  | {
+      type: "plainText";
+      text: string;
+      definition?: undefined;
+    }
+);
+
+export type UiSchemaTableRow = {
+  id: string;
+  label: string;
+  cells: UiSchemaTableCell[];
+};
+
+export interface UiSchemaTable {
+  type: "table";
+  name: string;
+  label: string;
+  description?: string;
+  columns: UiSchemaTableColumn[];
+  rows: UiSchemaTableRow[];
+}
+
+export type UiSchemaNode =
+  | UiSchemaField
+  | UiSchemaSection
+  | UiSchemaFieldList
+  | UiSchemaTable;
+
 export type UiSchema = UiSchemaNode[];
 
 export type TextTypes =

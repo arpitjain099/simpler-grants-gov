@@ -2,7 +2,7 @@ import { RJSFSchema } from "@rjsf/utils";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 
-// JSON Schema for the UiSchema, accepts either a "field", "fieldList", or "section"
+// JSON Schema for the UiSchema, accepts a "field", "fieldList", "table", or "section"
 export const UiJsonSchema: RJSFSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
   type: "array",
@@ -13,6 +13,9 @@ export const UiJsonSchema: RJSFSchema = {
       },
       {
         $ref: "#/$defs/fieldList",
+      },
+      {
+        $ref: "#/$defs/table",
       },
       {
         $ref: "#/$defs/section",
@@ -133,6 +136,9 @@ export const UiJsonSchema: RJSFSchema = {
                 $ref: "#/$defs/fieldList",
               },
               {
+                $ref: "#/$defs/table",
+              },
+              {
                 $ref: "#/$defs/section",
               },
             ],
@@ -170,6 +176,142 @@ export const UiJsonSchema: RJSFSchema = {
         },
       },
       required: ["type", "label", "name", "children"],
+      additionalProperties: false,
+    },
+    table: {
+      type: "object",
+      properties: {
+        type: {
+          type: "string",
+          enum: ["table"],
+        },
+        name: {
+          type: "string",
+        },
+        label: {
+          type: "string",
+        },
+        description: {
+          type: "string",
+        },
+        columns: {
+          type: "array",
+          minItems: 1,
+          items: {
+            $ref: "#/$defs/tableColumn",
+          },
+        },
+        rows: {
+          type: "array",
+          minItems: 1,
+          items: {
+            $ref: "#/$defs/tableRow",
+          },
+        },
+      },
+      required: ["type", "name", "label", "columns", "rows"],
+      additionalProperties: false,
+    },
+    tableColumn: {
+      type: "object",
+      properties: {
+        id: {
+          type: "string",
+        },
+        label: {
+          type: "string",
+        },
+        width: {
+          type: "number",
+          minimum: 1,
+          maximum: 100,
+        },
+      },
+      required: ["id", "label"],
+      additionalProperties: false,
+    },
+    tableRow: {
+      type: "object",
+      properties: {
+        id: {
+          type: "string",
+        },
+        label: {
+          type: "string",
+        },
+        cells: {
+          type: "array",
+          minItems: 1,
+          items: {
+            $ref: "#/$defs/tableCell",
+          },
+        },
+      },
+      required: ["id", "label", "cells"],
+      additionalProperties: false,
+    },
+    tableCell: {
+      type: "object",
+      properties: {
+        columnId: {
+          type: "string",
+        },
+        type: {
+          type: "string",
+          enum: ["input", "readOnly", "plainText"],
+        },
+        definition: {
+          oneOf: [
+            {
+              type: "string",
+              pattern: "^/(properties|\\$defs)(/[a-zA-Z0-9_]+)+$",
+            },
+            {
+              type: "array",
+              items: {
+                type: "string",
+                pattern: "^/(properties|\\$defs)(/[a-zA-Z0-9_]+)+$",
+              },
+            },
+          ],
+        },
+        text: {
+          type: "string",
+        },
+      },
+      required: ["columnId", "type"],
+      allOf: [
+        {
+          if: {
+            properties: {
+              type: {
+                enum: ["input", "readOnly"],
+              },
+            },
+          },
+          then: {
+            required: ["definition"],
+            not: {
+              required: ["text"],
+            },
+          },
+        },
+        {
+          if: {
+            properties: {
+              type: {
+                const: "plainText",
+              },
+            },
+          },
+          then: {
+            required: ["text"],
+            not: {
+              required: ["definition"],
+            },
+          },
+        },
+      ],
       additionalProperties: false,
     },
   },
