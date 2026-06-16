@@ -212,7 +212,12 @@ export const buildWarningTree = (
             resolvedRootUiSchema,
           );
           return errors.concat(nodeError);
-        } else if (!parent && ("definition" in node || "schema" in node)) {
+        } else if (
+          !parent &&
+          (node.type === "field" ||
+            node.type === "multiField" ||
+            node.type === "null")
+        ) {
           const matchingWarnings = findValidationErrors(
             formValidationWarnings,
             Array.isArray(node.definition)
@@ -242,21 +247,31 @@ export const buildWarningTree = (
               resolvedRootUiSchema,
             );
             return errors.concat(nodeError);
-          } else {
-            const matchingWarnings = findValidationErrors(
-              formValidationWarnings,
-              Array.isArray(node.definition)
-                ? node.definition[0]
-                : node.definition,
-              node.schema,
-              formSchema,
-              resolvedRootUiSchema,
-            );
-            if (matchingWarnings.length > 0) {
-              return errors.concat(matchingWarnings);
-            }
+          }
+
+          if (
+            node.type !== "field" &&
+            node.type !== "multiField" &&
+            node.type !== "null"
+          ) {
             return errors;
           }
+
+          const matchingWarnings = findValidationErrors(
+            formValidationWarnings,
+            Array.isArray(node.definition)
+              ? node.definition[0]
+              : node.definition,
+            node.schema,
+            formSchema,
+            resolvedRootUiSchema,
+          );
+
+          if (matchingWarnings.length > 0) {
+            return errors.concat(matchingWarnings);
+          }
+
+          return errors;
         },
         [],
       );
@@ -773,9 +788,6 @@ export function addPrintWidgetToFields(uiSchema: UiSchema): UiSchema {
       return {
         ...item,
         children: item.children.map((child) => {
-          // fieldList children should only be `field` nodes (validated by validateUiSchema).
-          // This guard prevents us from applying print widget logic to unexpected node
-          // types if an invalid schema slips through.
           if (child.type !== "field") {
             return child;
           }
@@ -791,6 +803,8 @@ export function addPrintWidgetToFields(uiSchema: UiSchema): UiSchema {
           return { ...child, widget: "Print" };
         }),
       };
+    } else if (item.type === "table") {
+      return item;
     }
     return item;
   });

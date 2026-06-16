@@ -9,6 +9,8 @@ import { JSX } from "react";
 import { FieldsetWidget } from "./FieldsetWidget";
 import { widgetComponents } from "./Widgets";
 
+type RenderableWidgetType = Exclude<WidgetTypes, "FieldList" | "Table">;
+
 export const wrapSection = ({
   label,
   fieldName,
@@ -38,7 +40,7 @@ export function renderWidget<V>({
   props,
   definition,
 }: {
-  type: WidgetTypes;
+  type: RenderableWidgetType;
   props: UswdsWidgetProps<V>;
   definition?: DefinitionPath;
 }) {

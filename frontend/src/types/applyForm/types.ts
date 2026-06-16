@@ -219,6 +219,17 @@ export interface UiSchemaFieldList {
   description?: string;
   children: UiSchemaField[];
 }
+export interface UiSchemaFieldList {
+  type: "fieldList";
+  label: string;
+  minItemsHeading?: string;
+  minItemsHelperText?: string;
+  maxItemsHeading?: string;
+  maxItemsHelperText?: string;
+  name: string;
+  description?: string;
+  children: UiSchemaField[];
+}
 
 export type UiSchemaTableCellType = "input" | "readOnly" | "plainText";
 
@@ -347,3 +358,12 @@ export type UploadedFile = {
   id: string;
   name: string;
 };
+
+export interface UiSchemaTable {
+  type: "table";
+  name: string;
+  label: string;
+  description?: string;
+  columns: UiSchemaTableColumn[];
+  rows: UiSchemaTableRow[];
+}
